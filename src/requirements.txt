@@ -7,4 +7,5 @@ aiofiles == 25.1.0
 langchain == 1.4.5
 pymupdf == 1.28.2
 langchain-community==0.4.1
+motor == 3.7.1
 
