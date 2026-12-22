@@ -18,18 +18,31 @@ class ChunkModel(BaseDataModel):
         await instance.init_collection()
         return instance
 
+    # async def init_collection(self):
+    #         all_collections = await self.db_client.list_collection_names()
+    #         if DataBaseEnum.COLLECTION_CHUNK_NAME.value not in all_collections:
+    #             await self.db_client.create_collection(DataBaseEnum.COLLECTION_CHUNK_NAME.value)
+    #             await self.collection.create_indexes(DataChunk.get_indexes())
+    #             indexes = DataChunk.get_indexes()
+    #             for index in indexes:
+    #                 await self.collection.create_index(
+    #                     index["key"], 
+    #                     name=index["name"], 
+    #                     unique=index["unique"]
+    #                 )
+
+
     async def init_collection(self):
-            all_collections = await self.db_client.list_collection_names()
-            if DataBaseEnum.COLLECTION_CHUNK_NAME.value not in all_collections:
-                await self.db_client.create_collection(DataBaseEnum.COLLECTION_CHUNK_NAME.value)
-                await self.collection.create_indexes(DataChunk.get_indexes())
-                indexes = DataChunk.get_indexes()
-                for index in indexes:
-                    await self.collection.create_index(
-                        index["key"], 
-                        name=index["name"], 
-                        unique=index["unique"]
-                    )
+        all_collections = await self.db_client.list_collection_names()
+
+        if DataBaseEnum.COLLECTION_CHUNK_NAME.value not in all_collections:
+            self.collection = self.db_client[
+                DataBaseEnum.COLLECTION_CHUNK_NAME.value
+            ]
+
+        await self.collection.create_indexes(
+            DataChunk.get_indexes()
+        )
     
     async def create_chunk(self, chunk: DataChunk):
         result = await self.collection.insert_one(chunk.dict(by_alias=True, exclude_unset=True))
